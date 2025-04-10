@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.env
+
+# LaTeX Junk (keeping source and PDF)
+*.aux
+*.log
+*.out
+*.blg
+*.bbl
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Data & Artifcats
+reports/
+reports_old/
+*.png
+!Initial Research/Paper/*.png
+!Initial Research/Technical Reports/artifacts/*.png
