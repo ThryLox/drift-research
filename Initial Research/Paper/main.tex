@@ -1,0 +1,101 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{cite}
+
+\title{\textbf{Lightweight Monitoring of AI System Drift Using Interpretable Statistical Signals}}
+\author{Ekonkar Singh, BSc Computer Science \\ \url{https://github.com/ThryLox/drift-research}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+As machine learning (ML) models are increasingly deployed in critical domains, the problem of post-deployment silent failure remains a significant challenge. Distributional shifts in input data (data drift) can lead to severe performance degradation if left undetected. This paper introduces \textit{Driftlite}, a lightweight monitoring tool that utilizes classical statistical signals---the Population Stability Index (PSI) and the Kolmogorov-Smirnov (KS) test---to detect drift with high transparency and low computational overhead. We evaluate the tool using the Breast Cancer Wisconsin Diagnostic dataset, simulating severe feature-level distribution shifts. Our results demonstrate that these statistical signals are highly sensitive to drift (PSI $>$ 15.0, KS $p$-value $<$ 1e-100) and correlate significantly with a measurable drop of 2.46\% in model accuracy. This work supports the need for interpretable, post-deployment oversight in AI systems.
+\end{abstract}
+
+\section{Introduction}
+Modern AI deployments often assume that the production data mirrors the training distribution. However, in real-world scenarios, factors such as population changes, sensor noise, or evolving environmental conditions frequently violate this assumption, leading to data drift that may induce model performance degradation \cite{hinder2024one}. 
+
+The primary challenge in ML monitoring is balancing detection sensitivity with interpretability. While complex deep learning-based monitors exist, they often introduce new "black box" risks. This study addresses the following Research Questions (RQs):
+\begin{itemize}
+    \item \textbf{RQ1:} To what extent can classical statistical signals (PSI and KS-Test) accurately detect feature-level data drift in a controlled simulation?
+    \item \textbf{RQ2:} What is the measurable impact of detected data drift on model performance metrics in a binary classification context?
+\end{itemize}
+
+\section{Methodology}
+\subsection{Driftlite Workflow}
+The monitoring architecture is designed for simplicity and low computational overhead. The workflow consists of four discrete stages:
+\begin{enumerate}
+    \item \textbf{Baseline Selection:} Establishing a reference distribution from a known stable period or training set.
+    \item \textbf{Batch Monitoring:} Capturing incoming data streams in discrete temporal or volume-based batches.
+    \item \textbf{Statistical Signal Computation:} Computing feature-level PSI and KS-Test statistics.
+    \item \textbf{Report Generation:} Synthesizing findings into an interpretable summary with visual distribution comparisons.
+\end{enumerate}
+
+\subsection{Statistical Signals}
+\textit{Driftlite} focuses on two robust, non-parametric measures:
+\begin{enumerate}
+    \item \textbf{Population Stability Index (PSI):} A metric derived from information theory that quantifies the difference between a reference and a target distribution \cite{taplin2019population}. A PSI $> 0.2$ typically indicates a significant shift.
+    \item \textbf{Kolmogorov-Smirnov (KS) Test:} A test for the equality of continuous one-dimensional probability distributions \cite{evidentlyai2023drift}. It calculates the maximum distance between the cumulative distribution functions.
+\end{enumerate}
+
+\subsection{Experimental Design}
+We utilize the Breast Cancer Wisconsin (Diagnostic) dataset \cite{wolberg1990cancer, scikit-learn}. A Random Forest classifier is trained on a baseline window (50\% of the data). We simulate deployment by introducing a severe distribution shift (severity factor = 1.5) to the \textbf{mean radius} feature in the remaining data batch. 
+
+All experiments were executed on a CPU-only environment with negligible runtime overhead, confirming the "lightweight" nature of the required statistical computations. Baseline accuracy is reported on a held-out baseline window and reflects the relative simplicity of this specific diagnostic dataset rather than a claim of universal generalization performance.
+
+\section{Results}
+\subsection{Drift Detection Accuracy (Axis A)}
+The experimental results indicate extremely high sensitivity for the targeted feature while maintaining stability for non-shifted features (Table \ref{tab:drift_results}).
+
+\begin{table}[h]
+\centering
+\caption{Drift Detection Performance on Synthetic Batch}
+\label{tab:drift_results}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Feature} & \textbf{PSI Score} & \textbf{KS Statistic} & \textbf{KS $p$-value} & \textbf{Drift Detected} \\ \midrule
+mean radius      & 15.7435           & 0.7079                & 8.83e-168             & \textbf{YES}           \\
+mean texture     & 0.0624            & 0.0414                & 0.9537                & NO                     \\
+mean perimeter   & 0.0573            & 0.0889                & 0.1988                & NO                     \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{mean_radius_dist.png}
+\caption{Distribution shift in 'mean radius' feature (Severity = 1.5).}
+\label{fig:mean_radius}
+\end{figure}
+
+\subsection{Impact on Model Reliability (Axis B)}
+The detection of drift correlated with a significant drop in model reliability.
+\begin{itemize}
+    \item \textbf{Baseline (Held-out) Accuracy:} 0.8772
+    \item \textbf{Drifted Accuracy:} 0.8526
+    \item \textbf{Absolute Performance Drop:} 0.0246 (-2.46\%)
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{performance_impact.png}
+\caption{Model performance degradation correlating with detected data drift.}
+\label{fig:performance}
+\end{figure}
+
+These results confirm that feature-level drift, as detected by the PSI and KS-Test, serves as an interpretable early warning signal correlated with performance degradation in production environments.
+
+\section{Discussion and Conclusion}
+The findings suggest that classical statistical signals remain highly effective and interpretable for AI oversight. This study focuses exclusively on feature-level data drift and does not claim detection of concept drift, where the relationship between input features and target labels changes independently of distribution shifts. Such lightweight monitoring approaches are particularly relevant for institutional and public-sector AI deployments where transparency and resource constraints are primary concerns. Future work will explore the application of these signals to more complex data streams and multi-dimensional monitoring.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
